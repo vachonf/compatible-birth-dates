@@ -12,7 +12,7 @@ Open `index.html` in a browser. There is nothing to install or build.
 - `regles.js`: the guide's rules, plus the points used to rank dates (the scale is this app's own)
 - `app.js`, `index.html`, `style.css`: the interface
 
-Everything is calculated in the browser. Only the city name is sent out, to the [Open-Meteo geocoding API](https://open-meteo.com/en/docs/geocoding-api). Fonts load from Google Fonts.
+Everything is calculated in the browser. Only the city name is sent out, to the [Open-Meteo geocoding API](https://open-meteo.com/en/docs/geocoding-api).
 
 Astrology has no scientific basis, so treat this as a game.
 

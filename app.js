@@ -3,7 +3,6 @@ const $ = (id) => document.getElementById(id);
 const DAY = 86400000;
 const NAMES = { sun: "Sun", moon: "Moon", mercury: "Mercury", venus: "Venus", mars: "Mars", jupiter: "Jupiter", saturn: "Saturn" };
 const ASP = { conj: "conjunct", sext: "sextile", square: "square", trine: "trine", quinc: "quincunx", opp: "opposite" };
-const GLYPH = { sun: "☉", moon: "☽", mercury: "☿", venus: "♀", mars: "♂", jupiter: "♃", saturn: "♄" };
 const SIGNS = ["Aries", "Taurus", "Gemini", "Cancer", "Leo", "Virgo", "Libra", "Scorpio", "Sagittarius", "Capricorn", "Aquarius", "Pisces"];
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -128,169 +127,104 @@ $("form").onsubmit = (e) => {
   const least = full.length ? 0 : Math.min(...days.map(cost));
   const ranked = (full.length ? full : days.filter((x) => cost(x) === least)).sort((a, b) => b.score - a.score || a.day - b.day);
   state = { p, me, asc, born, days, full, ranked, from, to, active, noTime, capped: to === adult && addYears(born, span("younger")) > adult };
-  shown = 9;
-  $("recaptext").textContent = `Born ${fmt(born, LONG)}, ${noTime ? "time unknown" : $("time").value}, ${place ? $("place").value : `${p.lat}°, ${p.lon}°`}`;
-  showForm(false);
+  shown = 10;
   render();
 };
-
-const calm = () => matchMedia("(prefers-reduced-motion:reduce)").matches;
-const glideTo = (id) => $(id).scrollIntoView({ behavior: calm() ? "auto" : "smooth" });
-function showForm(on) { $("form").hidden = !on; $("recap").hidden = on; }
-$("edit").onclick = () => { showForm(true); $("month").focus(); };
 
 /* ---------- Results ---------- */
 function render() {
   const { days, full, ranked, from, to, active, capped } = state;
   const at = (n) => days.filter((x) => x.reached >= n).length;
   const years = new Set(full.map((x) => new Date(x.day).getUTCFullYear())).size;
-  $("headline").textContent = full.length
-    ? `${plural(full.length, "compatible date", "compatible dates")} across ${plural(years, "year", "years")}`
-    : "No date meets all your criteria";
-  $("funnel").textContent = !active.length ? "No criteria are required, so all dates are ranked by points."
-    : full.length
-      ? `From ${fmt(from, LONG)} to ${fmt(to, LONG)}, Saturn keeps ${at(1).toLocaleString("en-US")} of ${plural(days.length, "day", "days")}. Mars and Venus narrow that to ${at(2).toLocaleString("en-US")}, and the Moon and overall balance to ${at(3).toLocaleString("en-US")}.${capped ? " Anyone under 18 is excluded." : ""}`
-      : "These dates come closest. To find more, choose Edit, then widen the age range or untick a criterion under “Adjust the search”.";
-  state.byYear = {};
-  for (const x of days) (state.byYear[new Date(x.day).getUTCFullYear()] ||= []).push(x);
-  ring = null;
-  drawYears(); drawBest();
+  $("headline").innerHTML = full.length
+    ? `<mark class="have">${plural(full.length, "compatible date", "compatible dates")}</mark> across ${plural(years, "year", "years")}`
+    : `No date meets all your criteria`;
+  $("funnel").textContent = full.length
+    ? `From ${fmt(from, LONG)} to ${fmt(to, LONG)}, Saturn keeps ${at(1).toLocaleString("en-US")} of ${plural(days.length, "day", "days")}. Mars and Venus narrow that to ${at(2).toLocaleString("en-US")}, and the Moon and overall balance to ${at(3).toLocaleString("en-US")}.${capped ? " Anyone under 18 is excluded." : ""}`
+    : `These dates come closest. To find more, widen the age range or untick a criterion under “Adjust the search”.`;
+  if (!active.length) $("funnel").textContent = "No criteria are required, so all dates are ranked by points.";
+  drawMap(); drawList2(); drawNatal();
   $("results").hidden = false;
   select(ranked[0].day);
   $("headline").focus({ preventScroll: true });
-  glideTo("recap");
+  $("results").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" });
 }
 
-/* ---------- Wheel: your planets inside, theirs outside ---------- */
-let ring = null, frame = 0;
-// Moves labels apart so that close planets stay readable
-function spread(p, gap) {
-  const e = Regles.PLANETS.map((n) => ({ n, d: p[n], at: p[n] })).sort((a, b) => a.d - b.d);
-  for (let t = 0; t < 40; t++) for (let i = 0; i < e.length; i++) {
-    const a = e[i], b = e[(i + 1) % e.length];
-    let g = Astro.norm(b.at - a.at); if (g > 300) g -= 360;
-    if (g < gap) { a.at -= (gap - g) / 2; b.at += (gap - g) / 2; }
-  }
-  return e;
+function drawMap() {
+  const byYear = {};
+  for (const x of state.days) (byYear[new Date(x.day).getUTCFullYear()] ||= []).push(x);
+  const bornYear = new Date(state.born).getUTCFullYear();
+  $("map").innerHTML = `<div class="year months" aria-hidden="true"><b></b><span>${MONTHS.map((m) => `<i>${m}</i>`).join("")}</span></div>` +
+    Object.entries(byYear).map(([y, xs]) => {
+      const start = Date.UTC(+y, 0, 1), rects = [];
+      let run = null;
+      for (const x of xs) {
+        const i = (x.day - start) / DAY;
+        if (run && run.r === x.reached && run.i + run.n === i) run.n++;
+        else { run = { r: x.reached, i, n: 1 }; if (x.reached) rects.push(run); }
+      }
+      rects.sort((a, b) => a.r - b.r);
+      const n = xs.filter((x) => x.reached === 3).length;
+      return `<div class="year${+y === bornYear ? " me" : ""}"><span>${y}</span><svg data-y="${y}" viewBox="0 0 366 10" preserveAspectRatio="none" role="img" aria-label="${y}: ${plural(n, "compatible date", "compatible dates")}">${
+        rects.map((r) => `<rect class="s${r.r}" x="${r.i}" width="${r.r === 3 ? Math.max(r.n, 1.6) : r.n}" height="10"/>`).join("")}</svg></div>`;
+    }).join("");
 }
-function drawWheel(them, hits) {
-  const zero = state.asc ?? 0; // rising sign on the left, as in a printed chart
-  const xy = (d, r) => { const a = ((180 - d + zero) * Math.PI) / 180; return [(220 + r * Math.cos(a)).toFixed(1), (220 + r * Math.sin(a)).toFixed(1)]; };
-  const text = (d, r, size, cls, glyph) => { const [x, y] = xy(d, r); return `<text x="${x}" y="${y}" font-size="${size}" class="${cls}">${glyph}\uFE0E</text>`; };
-  let s = `<circle cx="220" cy="220" r="192" class="outer"/><circle cx="220" cy="220" r="146" class="inner"/><circle cx="220" cy="220" r="104" class="core"/>`;
-  for (let i = 0; i < 12; i++) {
-    const a = xy(i * 30, 146), b = xy(i * 30, 104), c = xy(i * 30, 192), e = xy(i * 30, 200);
-    s += `<path d="M${a}L${b}M${c}L${e}" class="tick"/>` + text(i * 30 + 15, 207, 17, "sign", String.fromCodePoint(0x2648 + i));
-  }
-  hits.forEach((h, i) => {
-    // Conjunctions cross the ring; other links cross the center, with a thin lead to their planet
-    const a = xy(state.me[h.mine], 104), b = xy(them[h.theirs], 104), c = xy(them[h.theirs], 146);
-    s += h.k === "conj" ? `<path d="M${a}L${c}" class="link ${h.rule.kind}" data-i="${i}"/>`
-      : `<path d="M${b}L${c}" class="lead ${h.rule.kind}"/><path d="M${a}L${b}" class="link ${h.rule.kind}" data-i="${i}"/>`;
-  });
-  for (const o of spread(state.me, 15)) {
-    const [x, y] = xy(o.at, 125);
-    s += `<g><title>Your ${NAMES[o.n]}, ${pos(o.d)}</title><circle cx="${x}" cy="${y}" r="11" class="inner"/>${text(o.at, 125, 23, "mine", GLYPH[o.n])}</g>`;
-  }
-  for (const o of spread(them, 11)) s += `<g><title>Their ${NAMES[o.n]}, ${pos(o.d)}</title>${text(o.at, 169, 27, "theirs", GLYPH[o.n])}</g>`;
-  $("wheel").innerHTML = s;
-}
-function turnWheel(x) {
-  cancelAnimationFrame(frame);
-  const hits = x.hits, from = ring;
-  ring = x.them;
-  if (!from || calm() || document.hidden) return drawWheel(x.them, hits);
-  const start = performance.now();
-  const step = (now) => {
-    const t = Math.min(1, Math.max(0, (now - start) / 700)), k = 1 - (1 - t) ** 3, p = {};
-    for (const n of Regles.PLANETS) p[n] = Astro.norm(from[n] + (Astro.norm(x.them[n] - from[n] + 180) - 180) * k);
-    drawWheel(t < 1 ? p : x.them, hits);
-    if (t < 1) frame = requestAnimationFrame(step);
-  };
-  frame = requestAnimationFrame(step);
-}
-$("links").onmouseover = (e) => {
-  const li = e.target.closest("li");
-  $("wheel").classList.toggle("focus", !!li);
-  for (const p of $("wheel").querySelectorAll(".link")) p.classList.toggle("on", p.dataset.i === li?.dataset.i);
+$("map").onclick = (e) => {
+  const svg = e.target.closest("svg"); if (!svg) return;
+  const b = svg.getBoundingClientRect(), day = Date.UTC(+svg.dataset.y, 0, 1) + Math.floor(((e.clientX - b.left) / b.width) * 366) * DAY;
+  // The compatible date nearest the click, otherwise the clicked day
+  const near = state.full.filter((x) => Math.abs(x.day - day) <= 6 * DAY).sort((a, c) => Math.abs(a.day - day) - Math.abs(c.day - day))[0];
+  const hit = near || state.days.find((x) => x.day === day);
+  if (hit) select(hit.day);
 };
-$("links").onmouseleave = () => $("wheel").classList.remove("focus");
 
-/* ---------- Best dates ---------- */
 function summary(x) {
-  const out = new Set(x.hits.filter((h) => h.rule.kind === "have").sort((a, b) => b.pts - a.pts)
-    .map((h) => `${NAMES[h.rule.a]} ${ASP[h.k]} ${NAMES[h.rule.b]}`));
-  return [...out].slice(0, 2).join(", ");
+  const best = x.hits.filter((h) => h.rule.kind === "have").sort((a, b) => b.pts - a.pts);
+  const seen = new Set(), out = [];
+  for (const h of best) { const t = `${NAMES[h.rule.a]} ${ASP[h.k]} ${NAMES[h.rule.b]}`; if (!seen.has(t)) { seen.add(t); out.push(t); } }
+  return out.slice(0, 2).join(", ");
 }
-function drawBest() {
+function drawList2() {
   $("list").innerHTML = state.ranked.slice(0, shown).map((x) =>
-    `<li><button type="button" data-d="${x.day}"><b>${fmt(x.day, LONG)}</b><span>${plural(x.score, "point", "points")}</span><small>${summary(x)}</small></button></li>`).join("");
+    `<li><button type="button" data-d="${x.day}" aria-pressed="false"><b>${fmt(x.day, LONG)}</b><span>${plural(x.score, "point", "points")}</span><small>${summary(x)}</small></button></li>`).join("");
   $("more").hidden = shown >= state.ranked.length;
 }
-$("more").onclick = () => { shown += 18; drawBest(); mark(); };
+$("more").onclick = () => { shown += 20; drawList2(); mark(); };
+$("list").onclick = (e) => { const b = e.target.closest("button"); if (b) select(+b.dataset.d, true); };
 
-/* ---------- Years, then days ---------- */
-function drawYears() {
-  $("years").innerHTML = Object.entries(state.byYear).map(([y, xs]) => {
-    const n = xs.filter((x) => x.reached === 3).length;
-    const size = n ? Math.min(30, 11 + 4 * Math.sqrt(n)) : 5;
-    return `<button type="button" data-y="${y}" aria-label="${y}, ${plural(n, "compatible date", "compatible dates")}"><i class="${n ? "s3" : ""}" style="width:${size.toFixed(0)}px;height:${size.toFixed(0)}px"></i>${y}</button>`;
-  }).join("");
-}
-function drawDays(y) {
-  state.year = +y;
-  const at = Object.fromEntries((state.byYear[y] || []).map((x) => [x.day, x]));
-  const best = new Set(state.ranked.map((x) => x.day));
-  $("days").innerHTML = MONTHS.map((name, m) => {
-    const first = Date.UTC(+y, m, 1), n = new Date(Date.UTC(+y, m + 1, 0)).getUTCDate();
-    let cells = "";
-    for (let i = 0; i < n; i++) {
-      const x = at[first + i * DAY];
-      cells += x ? `<button type="button" class="s${x.reached}" data-d="${x.day}"${best.has(x.day) ? "" : ' tabindex="-1"'} aria-label="${fmt(x.day, LONG)}">${i + 1}</button>` : `<span>${i + 1}</span>`;
-    }
-    return `<div class="month"><h4>${name}</h4><div style="--start:${new Date(first).getUTCDay() + 1}">${cells}</div></div>`;
-  }).join("");
-  for (const b of $("years").children) b.setAttribute("aria-pressed", String(b.dataset.y === String(y)));
-}
-$("years").onclick = (e) => { const b = e.target.closest("button"); if (b) { drawDays(b.dataset.y); mark(); } };
-$("days").onclick = $("list").onclick = (e) => {
-  const b = e.target.closest("button"); if (!b) return;
-  select(+b.dataset.d);
-  glideTo("stage");
-};
 function mark() {
-  for (const b of document.querySelectorAll("#list button, #days button")) b.setAttribute("aria-pressed", String(+b.dataset.d === state.sel));
+  for (const b of $("list").querySelectorAll("button")) b.setAttribute("aria-pressed", String(+b.dataset.d === state.sel));
+  $("map").querySelector(".sel")?.remove();
+  const y = new Date(state.sel).getUTCFullYear(), i = (state.sel - Date.UTC(y, 0, 1)) / DAY;
+  $("map").querySelector(`[data-y="${y}"]`)?.insertAdjacentHTML("beforeend", `<rect class="sel" x="${i - 1.5}" y="0" width="4" height="10"/>`);
 }
 
-/* ---------- Date shown ---------- */
-function select(day) {
-  state.sel = day;
-  const y = new Date(day).getUTCFullYear();
-  if (state.year !== y || !$("days").querySelector(`[data-d="${day}"]`)) drawDays(y);
-  mark();
+const rows = (hs) => `<ul>${hs.map((h) =>
+  `<li><span>${mine(h.mine)} ${ASP[h.k]} ${theirs(h.theirs)}</span><span>${h.pts > 0 ? "+" : "−"}${Math.abs(h.pts)}</span><small>${esc(h.rule.why)} ${h.gap.toFixed(1)}° from exact.</small></li>`).join("")}</ul>`;
+
+function select(day, scroll) {
+  state.sel = day; mark();
   const x = state.days.find((d) => d.day === day);
-  turnWheel(x);
+  const by = (k) => x.hits.filter((h) => h.rule.kind === k).sort((a, b) => Math.abs(b.pts) - Math.abs(a.pts));
+  const have = by("have"), care = by("caution"), avoid = by("avoid");
   const diff = Math.round((day - state.born) / DAY / 365.25);
   const age = diff === 0 ? "about your age, give or take a few months" : `${plural(Math.abs(diff), "year", "years")} ${diff < 0 ? "older" : "younger"} than you`;
-  const sec = (kind, title) => {
-    const hs = x.hits.map((h, i) => ({ ...h, i })).filter((h) => h.rule.kind === kind).sort((a, b) => Math.abs(b.pts) - Math.abs(a.pts));
-    return hs.length ? `<h4><i class="${kind}"></i>${title}</h4><ul>${hs.map((h) =>
-      `<li data-i="${h.i}"><b><span class="g">${GLYPH[h.mine]}\uFE0E</span> ${mine(h.mine)} ${ASP[h.k]} ${theirs(h.theirs)} <span class="g">${GLYPH[h.theirs]}\uFE0E</span></b><span>${h.pts > 0 ? "+" : "−"}${Math.abs(h.pts)}</span><small>${esc(h.rule.why)} ${h.gap.toFixed(1)}° from exact.</small></li>`).join("")}</ul>` : "";
-  };
+  const sec = (hs, cls, title) => (hs.length ? `<h4><mark class="${cls}">${title}</mark></h4>${rows(hs)}` : "");
   const mutual = x.mutual.map((m) => (m === "marsVenus"
     ? "Mars conjunct Venus in both directions: +3 points."
     : "Venus conjunct Moon in both directions: +2 points.")).join(" ");
-  $("when").textContent = fmt(day, { weekday: "long", ...LONG });
-  $("links").innerHTML = `<p>${cap(age)}. ${plural(x.score, "point", "points")}, with ${plural(x.good, "positive aspect", "positive aspects")} and ${x.bad} negative between the two charts.</p>
-    ${x.missed.length ? `<p><b>Criteria not met:</b> ${x.missed.map((c) => esc(c.label)).join("; ")}.</p>` : ""}
-    ${sec("have", "What brings you together")}${mutual ? `<p>${mutual}</p>` : ""}${sec("caution", "Handle with care")}${sec("avoid", "The guide says avoid")}`;
-  $("charts").innerHTML = `<h3>The two charts</h3><div class="two">${table(x.them)}${risings(day)}</div>`;
+  $("detail").innerHTML = `<h3>${cap(fmt(day, { weekday: "long", ...LONG }))}</h3>
+    <p>${cap(age)}. ${plural(x.score, "point", "points")}, with ${plural(x.good, "positive aspect", "positive aspects")} and ${x.bad} negative between the two charts.</p>
+    ${x.missed.length ? `<p><mark class="avoid">Criteria not met</mark> ${x.missed.map((c) => esc(c.label)).join("; ")}.</p>` : ""}
+    ${sec(have, "have", "What brings you together")}${mutual ? `<p class="hint">${mutual}</p>` : ""}
+    ${sec(care, "caution", "Handle with care")}${sec(avoid, "avoid", "The guide says avoid")}
+    <h4>Their chart at noon</h4>${table(x.them)}
+    ${risings(day)}`;
+  if (scroll && matchMedia("(max-width:760px)").matches) $("detail").scrollIntoView({ block: "start" });
 }
 
-const table = (them) => `<div><table><thead><tr><th scope="col">Planet</th><th scope="col">You</th><th scope="col">Them, at noon</th></tr></thead><tbody>${Regles.PLANETS.map((n) =>
-  `<tr><th scope="row"><span class="g">${GLYPH[n]}\uFE0E</span> ${NAMES[n]}</th><td>${pos(state.me[n])}</td><td>${pos(them[n])}</td></tr>`).join("")}${
-  state.asc != null ? `<tr><th scope="row">Rising sign</th><td>${pos(state.asc)}</td><td>Depends on the time</td></tr>` : ""}</tbody></table>${
-  state.noTime ? `<p class="hint">Your time is unknown, so your chart is calculated for noon. Your Moon may be off by about 7°, and your rising sign is not calculated.</p>` : ""}</div>`;
+const table = (p, asc) => `<div class="tbl"><table><tbody>${Regles.PLANETS.map((n) => `<tr><th scope="row">${NAMES[n]}</th><td>${pos(p[n])}</td></tr>`).join("")}${
+  asc != null ? `<tr><th scope="row">Rising sign</th><td>${pos(asc)}</td></tr>` : ""}</tbody></table></div>`;
 
 /* Rising sign (section VI): favorable times, assuming the same birthplace */
 function risings(day) {
@@ -306,7 +240,12 @@ function risings(day) {
   const hm = (m) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
   const order = Object.keys(want);
   runs.sort((a, b) => order.indexOf(a.k) - order.indexOf(b.k) || a.from - b.from);
-  return runs.length ? `<div><h4>Times with a favorable rising sign</h4><p>If they were born in the same place as you.</p><ul>${
-    runs.map((r) => `<li><b>${hm(r.from)} to ${hm(r.to)}</b><span></span><small>Rising sign ${want[r.k]}.</small></li>`).join("")}</ul></div>` : "";
+  return runs.length ? `<h4>Times with a favorable rising sign</h4><p class="hint">If they were born in the same place as you.</p><ul>${
+    runs.map((r) => `<li><span>${hm(r.from)} to ${hm(r.to)}</span><span></span><small>Rising sign ${want[r.k]}.</small></li>`).join("")}</ul>` : "";
+}
+
+function drawNatal() {
+  $("natalbody").innerHTML = table(state.me, state.asc) + (state.noTime
+    ? `<p class="hint">Time unknown, so this is calculated for noon. The Moon may be off by about 7°, and the rising sign is not calculated.</p>` : "");
 }
 }

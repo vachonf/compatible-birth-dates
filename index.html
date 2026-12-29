@@ -4,14 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Compatible birth dates</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Shantell+Sans:wght@500&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header id="top">
-  <h1>When was your ideal partner born?</h1>
+<header>
+  <h1>When was your <mark class="have">ideal partner</mark> born?</h1>
   <p>Enter your birth details. The app follows the method in The Code Fairy's <cite>Romantic Synastry Guide</cite> and suggests birth dates that fit your chart.</p>
 </header>
 
@@ -61,40 +58,27 @@
   <p id="error" role="alert"></p>
 </form>
 
-<p id="recap" hidden><span id="recaptext"></span> <button id="edit" type="button" class="plain">Edit</button></p>
-
 <section id="results" hidden aria-labelledby="headline">
   <h2 id="headline" tabindex="-1"></h2>
   <p id="funnel"></p>
-  <div id="stage">
-    <figure>
-      <svg id="wheel" viewBox="0 0 440 440" role="img" aria-label="Wheel comparing the two charts"></svg>
-      <figcaption>Your planets are on the inner ring, theirs on the outer ring.</figcaption>
-    </figure>
-    <article id="detail">
-      <h3 id="when" aria-live="polite"></h3>
-      <div id="links"></div>
-    </article>
+  <div id="map"></div>
+  <p id="legend"><span><i class="k s1"></i>Saturn fits</span><span><i class="k s2"></i>Mars and Venus too</span><span><i class="k s3"></i>All criteria</span></p>
+  <div class="cols">
+    <div>
+      <h3>Best dates</h3>
+      <ol id="list"></ol>
+      <button id="more" type="button" class="plain">Show more dates</button>
+    </div>
+    <article id="detail" aria-live="polite"></article>
   </div>
-  <div class="panel">
-    <h3>Best dates</h3>
-    <ol id="list"></ol>
-    <button id="more" type="button" class="plain">Show more dates</button>
-  </div>
-  <div class="panel">
-    <h3>Browse by year</h3>
-    <div id="years"></div>
-    <div id="days"></div>
-    <p id="legend"><span><i class="s1"></i>Saturn fits</span><span><i class="s2"></i>Mars and Venus too</span><span><i class="s3"></i>All criteria</span><span><i class="sel"></i>Date shown above</span></p>
-  </div>
-  <div class="panel" id="charts"></div>
+  <details id="natal"><summary>Your birth chart</summary><div id="natalbody"></div></details>
 </section>
 </main>
 
 <footer>
   <p id="credit">Built by François Vachon (<a href="https://www.instagram.com/vachonf/">@vachonf on Instagram</a>). Method by <a href="https://thecodefairy.com">The Code Fairy</a>.</p>
   <p>The rules come from the guide, which presents them as personal opinion. Points only rank the dates, and the scale is this app's own. Astrology has no scientific basis, so treat this as a game.</p>
-  <p>Everything is calculated on your device. Only the city name is sent to <a href="https://open-meteo.com/en/docs/geocoding-api">Open-Meteo</a> to locate it (GeoNames data). Fonts load from Google Fonts. The search is limited to adults.</p>
+  <p>Everything is calculated on your device. Only the city name is sent to <a href="https://open-meteo.com/en/docs/geocoding-api">Open-Meteo</a> to locate it (GeoNames data). The search is limited to adults.</p>
 </footer>
 <script src="astro.js"></script>
 <script src="regles.js"></script>
