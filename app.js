@@ -120,7 +120,9 @@ $("form").onsubmit = (e) => {
   const from = Math.max(addYears(born, -span("older")), Date.UTC(1880, 0, 1));
   const to = Math.min(addYears(born, span("younger")), adult);
   const active = [...document.querySelectorAll("[name=crit]:checked")].map((c) => c.value);
-  const days = Regles.search({ me, asc, from, to, orb: +$("orb").value, active, tz: p.tz });
+  const days = Regles.search({ me, asc, from, to, orb: +$("orb").value, active, tz: p.tz })
+    .filter((x) => x.day !== born); // your own birth date is always a near-perfect match, so leave it out
+  if (!days.length) { $("error").textContent = "There are no dates to search. Widen the age range under “Adjust the search”."; $("results").hidden = true; return; }
   const full = days.filter((x) => x.reached === 3);
   // No perfect date: take the closest ones, with Mars–Saturn weighing far more than the rest
   const cost = (x) => x.missed.reduce((s, c) => s + (c.id === "marsSat" ? 10 : 1), 0);
