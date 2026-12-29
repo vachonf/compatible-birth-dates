@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compatible birth dates</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>When was your <mark class="have">ideal partner</mark> born?</h1>
+  <p>Enter your birth details. The app follows the method in The Code Fairy's <cite>Romantic Synastry Guide</cite> and suggests birth dates that fit your chart.</p>
+</header>
+
+<main>
+<form id="form" autocomplete="off">
+  <div class="row">
+    <div class="field">
+      <label for="date">Date of birth</label>
+      <input id="date" type="date" min="1900-01-01" required>
+    </div>
+    <div class="field">
+      <label for="time">Time of birth</label>
+      <input id="time" type="time" required>
+      <label class="check"><input id="notime" type="checkbox"> Time unknown</label>
+    </div>
+    <div class="field place">
+      <label for="place">Place of birth</label>
+      <input id="place" type="text" placeholder="City" role="combobox" aria-expanded="false" aria-controls="places" aria-autocomplete="list">
+      <ul id="places" role="listbox" aria-label="Places found" hidden></ul>
+      <p id="placeinfo" class="hint" aria-live="polite">Pick the city from the list.</p>
+    </div>
+    <button type="submit">Find dates</button>
+  </div>
+
+  <details id="manual">
+    <summary>Enter coordinates by hand</summary>
+    <div class="row">
+      <div class="field"><label for="lat">Latitude</label><input id="lat" type="number" step="any" min="-90" max="90"></div>
+      <div class="field"><label for="lon">Longitude (west is negative)</label><input id="lon" type="number" step="any" min="-180" max="180"></div>
+      <div class="field"><label for="tz">Time zone</label><input id="tz" type="text" list="tzs" placeholder="Europe/Paris"><datalist id="tzs"></datalist></div>
+    </div>
+  </details>
+
+  <details>
+    <summary>Adjust the search</summary>
+    <div class="row">
+      <div class="field"><label for="older">Years older than you</label><input id="older" type="number" min="0" max="40" value="10"></div>
+      <div class="field"><label for="younger">Years younger than you</label><input id="younger" type="number" min="0" max="40" value="10"></div>
+      <div class="field"><label for="orb">Orb: <output id="orbout">10</output>°</label><input id="orb" type="range" min="6" max="12" value="10"><p class="hint">The guide suggests 8°; its author uses 10°.</p></div>
+    </div>
+    <fieldset id="criteria"><legend>Your non-negotiables</legend></fieldset>
+  </details>
+  <p id="error" role="alert"></p>
+</form>
+
+<section id="results" hidden aria-labelledby="headline">
+  <h2 id="headline" tabindex="-1"></h2>
+  <p id="funnel"></p>
+  <div id="map"></div>
+  <p id="legend"><span><i class="k s1"></i>Saturn fits</span><span><i class="k s2"></i>Mars and Venus too</span><span><i class="k s3"></i>All criteria</span></p>
+  <div class="cols">
+    <div>
+      <h3>Best dates</h3>
+      <ol id="list"></ol>
+      <button id="more" type="button" class="plain">Show more dates</button>
+    </div>
+    <article id="detail" aria-live="polite"></article>
+  </div>
+  <details id="natal"><summary>Your birth chart</summary><div id="natalbody"></div></details>
+</section>
+</main>
+
+<footer>
+  <p>The rules come from the guide, which presents them as personal opinion. Points only rank the dates, and the scale is this app's own. Astrology has no scientific basis, so treat this as a game.</p>
+  <p>Everything is calculated on your device. Only the city name is sent to <a href="https://open-meteo.com/en/docs/geocoding-api">Open-Meteo</a> to locate it (GeoNames data). The search is limited to adults.</p>
+</footer>
+<script src="astro.js"></script>
+<script src="regles.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

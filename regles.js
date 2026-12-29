@@ -1,0 +1,114 @@
+/* Rules from the "Romantic Synastry Guide" (The Code Fairy).
+   The rules come from the guide; the points (pts) are this app's own choice, used to rank dates. */
+(function (root) {
+  const ASPECTS = { conj: 0, sext: 60, square: 90, trine: 120, quinc: 150, opp: 180 };
+  const PLANETS = ["sun", "moon", "mercury", "venus", "mars", "jupiter", "saturn"];
+  const GOOD = ["conj", "sext", "trine"];
+
+  const RULES = [
+    // II. Saturn: aspects to avoid
+    { id: "marsSat", kind: "avoid", a: "mars", b: "saturn", asp: ["square", "opp"], pts: -8, why: "The guide's firm no: fighting and an explosive ending." },
+    { id: "satSq", kind: "avoid", a: "saturn", b: "saturn", asp: ["square"], pts: -3, why: "Can bring structure or strain, and is easy to avoid." },
+    { id: "satSq", kind: "avoid", a: "jupiter", b: "saturn", asp: ["square"], pts: -4, why: "Clashing approaches to life and underlying frustration." },
+    { id: "satSq", kind: "avoid", a: "venus", b: "saturn", asp: ["square"], pts: -4, why: "A mismatch in how affection is expressed." },
+    { id: "satSq", kind: "avoid", a: "moon", b: "saturn", asp: ["square"], pts: -3, why: "Showing vulnerability feels unsafe." },
+    { id: "satSq", kind: "avoid", a: "sun", b: "saturn", asp: ["square"], pts: -3, why: "Identity and confidence get questioned." },
+    // III. Saturn: aspects to have
+    { id: "satBase", kind: "have", a: "moon", b: "saturn", asp: ["trine"], pts: 4, why: "Emotional security and stability." },
+    { id: "satBase", kind: "have", a: "moon", b: "saturn", asp: ["sext"], pts: 3, why: "A solid base for the long term." },
+    { id: "satBase", kind: "have", a: "sun", b: "saturn", asp: ["trine", "sext"], pts: 3, why: "A solid base for the long term." },
+    { id: "satBase", kind: "have", a: "venus", b: "saturn", asp: ["trine", "sext"], pts: 3, why: "A solid base for the long term." },
+    // IV. Jupiter, Mars, Venus
+    { id: "jup", kind: "have", a: "jupiter", b: "jupiter", asp: GOOD, pts: 1, why: "A bonus, not a must." },
+    { id: "marsMars", kind: "avoid", a: "mars", b: "mars", asp: ["square", "opp"], pts: -4, why: "Different desires and a competitive undercurrent." },
+    { id: "care", kind: "caution", a: "mars", b: "venus", asp: ["square", "opp"], pts: -2, why: "A spark, but tension over values, so talk about them early." },
+    { id: "care", kind: "caution", a: "mars", b: "mercury", asp: ["square", "opp"], pts: -1, why: "Misunderstandings are likely." },
+    { id: "care", kind: "caution", a: "mars", b: "moon", asp: ["square", "opp"], pts: -2, why: "Combative when it comes to feelings." },
+    { id: "care", kind: "caution", a: "mars", b: "moon", asp: ["conj"], pts: -1, why: "Strong attraction, then sometimes rivalry." },
+    { id: "attract", sub: "marsVenus", kind: "have", a: "mars", b: "venus", asp: ["conj"], pts: 5, why: "The guide's top aspect for chemistry." },
+    { id: "attract", kind: "have", a: "mars", b: "mars", asp: ["conj"], pts: 4, why: "Same desires, same pace." },
+    { id: "attract", kind: "have", a: "mars", b: "mars", asp: ["trine"], pts: 2, why: "Pleasant and smooth, less electric." },
+    { id: "attract", kind: "have", a: "venus", b: "venus", asp: ["trine", "sext"], pts: 3, why: "Your ways of loving are in tune." },
+    { id: "attract", sub: "venusMoon", kind: "have", a: "venus", b: "moon", asp: ["conj"], pts: 2, why: "Tenderness, ideally in both directions." },
+    // V. Mercury, Sun, Moon
+    { id: "merc", kind: "have", a: "mercury", b: "mercury", asp: GOOD, pts: 2, why: "Easy communication." },
+    { id: "sun", kind: "have", a: "sun", b: "sun", asp: GOOD, pts: 2, why: "The best case for your Suns." },
+    { id: "moonOk", kind: "have", a: "moon", b: "moon", asp: ["trine", "conj"], pts: 4, why: "On the same emotional wavelength." },
+    { id: "moonSq", kind: "avoid", a: "moon", b: "moon", asp: ["square"], pts: -3, why: "Never quite on the same page emotionally." },
+  ];
+
+  // Required criteria, in the guide's order
+  const CRITERIA = [
+    { id: "marsSat", step: "saturn", label: "No Mars square or opposite Saturn" },
+    { id: "satSq", step: "saturn", label: "No other squares to Saturn" },
+    { id: "satBase", step: "saturn", label: "At least 2 trines or sextiles from Saturn to the Moon, Sun or Venus" },
+    { id: "marsMars", step: "mars", label: "No Mars square or opposite Mars" },
+    { id: "attract", step: "mars", label: "At least one Mars or Venus attraction aspect" },
+    { id: "moonOk", step: "moon", label: "Moons trine or conjunct" },
+    { id: "balance", step: "moon", label: "More positive than negative aspects overall" },
+  ];
+
+  function aspect(x, y, orb) {
+    let d = Math.abs(x - y) % 360;
+    if (d > 180) d = 360 - d;
+    for (const k in ASPECTS) {
+      const gap = Math.abs(d - ASPECTS[k]);
+      if (gap <= orb) return { k, gap };
+    }
+    return null;
+  }
+
+  function evaluate(me, them, orb, asc) {
+    const grid = {};
+    let good = 0, bad = 0;
+    for (const a of PLANETS) for (const b of PLANETS) {
+      const s = aspect(me[a], them[b], orb);
+      grid[a + b] = s;
+      if (s) GOOD.includes(s.k) ? good++ : bad++;
+    }
+    const hits = [], count = {}, sub = {};
+    let score = 0;
+    for (const r of RULES) {
+      const pairs = r.a === r.b ? [[r.a, r.b]] : [[r.a, r.b], [r.b, r.a]];
+      for (const [mine, theirs] of pairs) {
+        const s = grid[mine + theirs];
+        if (!s || !r.asp.includes(s.k)) continue;
+        let pts = r.pts;
+        // Cancer rising: the guide makes Moon trine Saturn the top priority
+        if (r.id === "satBase" && r.a === "moon" && s.k === "trine" && asc != null && Math.floor(asc / 30) === 3) pts += 2;
+        hits.push({ rule: r, mine, theirs, k: s.k, gap: s.gap, pts });
+        count[r.id] = (count[r.id] || 0) + 1;
+        if (r.sub) sub[r.sub] = (sub[r.sub] || 0) + 1;
+        score += pts;
+      }
+    }
+    const mutual = [];
+    if (sub.marsVenus === 2) { mutual.push("marsVenus"); score += 3; }
+    if (sub.venusMoon === 2) { mutual.push("venusMoon"); score += 2; }
+    const n = (id) => count[id] || 0;
+    const pass = {
+      marsSat: !n("marsSat"), satSq: !n("satSq"), satBase: n("satBase") >= 2,
+      marsMars: !n("marsMars"), attract: n("attract") >= 1, moonOk: n("moonOk") >= 1, balance: good > bad,
+    };
+    return { hits, mutual, score, good, bad, pass };
+  }
+
+  /* Goes through each day in [from, to] (whole UTC days), at noon in tz. */
+  function search({ me, asc, from, to, orb, active, tz }) {
+    const crit = CRITERIA.filter((c) => active.includes(c.id));
+    const days = [];
+    for (let d = from; d <= to; d += 86400000) {
+      const u = new Date(d);
+      const ms = root.Astro.localToUTC(u.getUTCFullYear(), u.getUTCMonth() + 1, u.getUTCDate(), 12, 0, tz);
+      const them = root.Astro.positions(ms);
+      const e = evaluate(me, them, orb, asc);
+      const missed = crit.filter((c) => !e.pass[c.id]);
+      const reached = ["saturn", "mars", "moon"].findIndex((s) => missed.some((c) => c.step === s));
+      // reached: number of steps passed (0 to 3)
+      days.push({ day: d, them, ...e, missed, reached: reached < 0 ? 3 : reached });
+    }
+    return days;
+  }
+
+  root.Regles = { RULES, CRITERIA, PLANETS, ASPECTS, aspect, evaluate, search };
+})(typeof window === "undefined" ? globalThis : window);
