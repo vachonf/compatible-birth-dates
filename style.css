@@ -62,7 +62,7 @@ legend{font-weight:600;padding:0}
 .tbl{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;padding:7px 12px 7px 0;border-bottom:1px solid var(--rule)}th{font-weight:600}
 #natal{margin-top:30px;max-width:620px}
-footer{margin-top:48px;padding-block:22px 40px;font-size:14px;color:var(--soft)}footer a{color:inherit}
+footer{margin-top:48px;padding-block:22px 40px;font-size:14px;color:var(--soft)}footer a{color:inherit}#credit{font-size:16px;color:var(--ink)}
 [hidden]{display:none!important}
 @media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}form button[type=submit]{margin-top:0;width:100%}.months span{font-size:0}.months i::first-letter{font-size:12px}.year svg{height:19px}#legend{margin-left:0}}
 .months i{font-style:normal}

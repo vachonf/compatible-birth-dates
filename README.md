@@ -15,3 +15,7 @@ Open `index.html` in a browser. There is nothing to install or build.
 Everything is calculated in the browser. Only the city name is sent out, to the [Open-Meteo geocoding API](https://open-meteo.com/en/docs/geocoding-api).
 
 Astrology has no scientific basis, so treat this as a game.
+
+## Credits
+
+Built by François Vachon ([@vachonf on Instagram](https://www.instagram.com/vachonf/)). Method by [The Code Fairy](https://thecodefairy.com).
