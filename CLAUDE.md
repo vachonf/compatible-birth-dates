@@ -1,0 +1,34 @@
+# Compatible birth dates
+
+Static web app: enter a date, time and place of birth, get partner birth dates that fit the rules in The Code Fairy's *Romantic Synastry Guide*. No build step and no dependencies.
+
+- Live site: https://vachonf.github.io/compatible-birth-dates/ (GitHub Pages, serves `main`; a push updates it in a minute or two, and browsers may cache for 10 minutes)
+- Local preview: `python3 -m http.server 8123 --bind 127.0.0.1`, or the `dates-compatibles` entry in `.claude/launch.json`
+
+## Files
+
+- `astro.js`: planet positions (JPL Keplerian elements, main Meeus terms for the Moon), rising sign, historical time zones. Checked against NASA Horizons for 1930–2010: at most 0.17° off.
+- `regles.js`: rules, required criteria, points, day-by-day search. The rules come from the guide; the point values are this app's own.
+- `app.js`: form, city search (Open-Meteo), year map, list, details.
+
+## Decisions to keep
+
+- The interface is in English. Don't use `<input type="date">` or native validation messages: they follow the device's language.
+- White design with highlighter accents. A green redesign with a two-ring wheel was tried and reverted; it is in commit `cb310a2`.
+- The form starts with May 30, 1980 and Montreal, QC. Time is left empty.
+- The user's own birth date is left out of the results.
+- Adults only, both for the user and for suggested dates.
+- The guide's PDF belongs to its author: never commit it (`*.pdf` is ignored).
+- Keep the footer credits (François Vachon, @vachonf on Instagram, and The Code Fairy).
+- Commits use the GitHub noreply address. In a new clone, run:
+  `git config user.email "2326654+vachonf@users.noreply.github.com"`
+
+## Checks
+
+- `node --check` on each script.
+- April 12, 1988, 14:30, Lyon, default settings: 24 compatible dates; the user's own date must not be listed.
+- The guide author's own example should rank mid-November 1985 at the top.
+
+## Open item
+
+- Open-Meteo's free city search is for non-commercial use only. If the app is shared on a commercial site, replace it with a bundled city list (for example GeoNames `cities15000`, with credit).
