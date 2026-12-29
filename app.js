@@ -25,7 +25,6 @@ $("tzs").innerHTML = (Intl.supportedValuesOf?.("timeZone") || []).map((z) => `<o
 const now = new Date();
 const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
 const adult = addYears(today, -18);
-$("date").max = new Date(adult).toISOString().slice(0, 10);
 $("notime").onchange = (e) => { $("time").disabled = e.target.checked; };
 $("orb").oninput = (e) => { $("orbout").textContent = e.target.value; };
 
@@ -47,6 +46,10 @@ function choose(o) {
   $("error").textContent = "";
   closeList();
 }
+// Starting values; everything stays editable
+$("month").value = 5; $("day").value = 30; $("year").value = 1980;
+choose({ name: "Montreal, QC", latitude: 45.50884, longitude: -73.58781, timezone: "America/Toronto" });
+$("place").onfocus = () => $("place").select();
 $("place").oninput = () => {
   place = null; clearTimeout(timer);
   for (const f of ["lat", "lon", "tz"]) $(f).value = "";
@@ -81,27 +84,42 @@ for (const f of ["lat", "lon", "tz"]) $(f).oninput = () => { place = null; };
 
 function readPlace() {
   if (place) return place;
-  if (!$("lat").value || !$("lon").value || !$("tz").value.trim()) return null;
-  const tz = $("tz").value.trim();
+  const num = (id) => ($(id).value.trim() ? Number($(id).value.trim().replace(",", ".")) : NaN);
+  const lat = num("lat"), lon = num("lon"), tz = $("tz").value.trim();
+  if (!(Math.abs(lat) <= 90) || !(Math.abs(lon) <= 180) || !tz) return null;
   try { Astro.offset(0, tz); } catch { return null; }
-  return { lat: +$("lat").value, lon: +$("lon").value, tz };
+  return { lat, lon, tz };
 }
+
+// Own date fields: the browser's date picker shows its format in the device's language, not the app's
+function readDate() {
+  const [y, m, d] = ["year", "month", "day"].map((id) => Number($(id).value.trim() || NaN));
+  if (![y, m, d].every(Number.isInteger)) return { error: "Enter your date of birth: month, day and four-digit year." };
+  const t = new Date(Date.UTC(y, m - 1, d));
+  if (y < 1900 || t.getUTCMonth() !== m - 1 || t.getUTCDate() !== d) return { error: "That date doesn't exist or is before 1900. Check the month, day and year." };
+  if (+t > adult) return { error: "This app is for adults, 18 and over." };
+  return { y, m, d };
+}
+const span = (id) => Math.min(40, Math.max(0, Math.round(+$(id).value) || 0));
 
 /* ---------- Calculation ---------- */
 $("form").onsubmit = (e) => {
   e.preventDefault();
   $("error").textContent = "";
+  const date = readDate();
+  if (date.error) { $("error").textContent = date.error; $("month").focus(); return; }
+  if (!$("notime").checked && !$("time").value) { $("error").textContent = "Enter your time of birth, or tick “Time unknown”."; $("time").focus(); return; }
   const p = readPlace();
   if (!p) { $("error").textContent = "Pick a place from the list, or enter a valid latitude, longitude and time zone."; $("place").focus(); return; }
-  const [y, m, d] = $("date").value.split("-").map(Number);
+  const { y, m, d } = date;
   const noTime = $("notime").checked;
   const [h, min] = noTime ? [12, 0] : $("time").value.split(":").map(Number);
   const born = Date.UTC(y, m - 1, d);
   const ms = Astro.localToUTC(y, m, d, h, min, p.tz);
   const me = Astro.positions(ms);
   const asc = noTime ? null : Astro.ascendant(ms, p.lat, p.lon);
-  const from = Math.max(addYears(born, -$("older").value), Date.UTC(1880, 0, 1));
-  const to = Math.min(addYears(born, +$("younger").value), adult);
+  const from = Math.max(addYears(born, -span("older")), Date.UTC(1880, 0, 1));
+  const to = Math.min(addYears(born, span("younger")), adult);
   const active = [...document.querySelectorAll("[name=crit]:checked")].map((c) => c.value);
   const days = Regles.search({ me, asc, from, to, orb: +$("orb").value, active, tz: p.tz });
   const full = days.filter((x) => x.reached === 3);
@@ -109,7 +127,7 @@ $("form").onsubmit = (e) => {
   const cost = (x) => x.missed.reduce((s, c) => s + (c.id === "marsSat" ? 10 : 1), 0);
   const least = full.length ? 0 : Math.min(...days.map(cost));
   const ranked = (full.length ? full : days.filter((x) => cost(x) === least)).sort((a, b) => b.score - a.score || a.day - b.day);
-  state = { p, me, asc, born, days, full, ranked, from, to, active, noTime, capped: to === adult && addYears(born, +$("younger").value) > adult };
+  state = { p, me, asc, born, days, full, ranked, from, to, active, noTime, capped: to === adult && addYears(born, span("younger")) > adult };
   shown = 9;
   $("recaptext").textContent = `Born ${fmt(born, LONG)}, ${noTime ? "time unknown" : $("time").value}, ${place ? $("place").value : `${p.lat}°, ${p.lon}°`}`;
   showForm(false);
@@ -119,7 +137,7 @@ $("form").onsubmit = (e) => {
 const calm = () => matchMedia("(prefers-reduced-motion:reduce)").matches;
 const glideTo = (id) => $(id).scrollIntoView({ behavior: calm() ? "auto" : "smooth" });
 function showForm(on) { $("form").hidden = !on; $("recap").hidden = on; }
-$("edit").onclick = () => { showForm(true); $("date").focus(); };
+$("edit").onclick = () => { showForm(true); $("month").focus(); };
 
 /* ---------- Results ---------- */
 function render() {

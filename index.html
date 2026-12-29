@@ -16,15 +16,19 @@
 </header>
 
 <main>
-<form id="form" autocomplete="off">
+<form id="form" autocomplete="off" novalidate>
   <div class="row">
-    <div class="field">
-      <label for="date">Date of birth</label>
-      <input id="date" type="date" min="1900-01-01" required>
+    <div class="field birth" role="group" aria-labelledby="datelabel">
+      <label id="datelabel" for="month">Date of birth</label>
+      <div>
+        <select id="month" aria-label="Month"><option value="">Month</option><option value="1">January</option><option value="2">February</option><option value="3">March</option><option value="4">April</option><option value="5">May</option><option value="6">June</option><option value="7">July</option><option value="8">August</option><option value="9">September</option><option value="10">October</option><option value="11">November</option><option value="12">December</option></select>
+        <input id="day" type="text" inputmode="numeric" maxlength="2" placeholder="Day" aria-label="Day">
+        <input id="year" type="text" inputmode="numeric" maxlength="4" placeholder="Year" aria-label="Year">
+      </div>
     </div>
     <div class="field">
       <label for="time">Time of birth</label>
-      <input id="time" type="time" required>
+      <input id="time" type="time">
       <label class="check"><input id="notime" type="checkbox"> Time unknown</label>
     </div>
     <div class="field place">
@@ -39,8 +43,8 @@
   <details id="manual">
     <summary>Enter coordinates by hand</summary>
     <div class="row">
-      <div class="field"><label for="lat">Latitude</label><input id="lat" type="number" step="any" min="-90" max="90"></div>
-      <div class="field"><label for="lon">Longitude (west is negative)</label><input id="lon" type="number" step="any" min="-180" max="180"></div>
+      <div class="field"><label for="lat">Latitude</label><input id="lat" type="text" placeholder="45.75"></div>
+      <div class="field"><label for="lon">Longitude (west is negative)</label><input id="lon" type="text" placeholder="4.85"></div>
       <div class="field"><label for="tz">Time zone</label><input id="tz" type="text" list="tzs" placeholder="Europe/Paris"><datalist id="tzs"></datalist></div>
     </div>
   </details>
