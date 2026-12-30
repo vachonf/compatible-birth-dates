@@ -126,6 +126,10 @@ $("form").onsubmit = (e) => {
   const noTime = $("notime").checked;
   const [h, min] = noTime ? [12, 0] : $("time").value.split(":").map(Number);
   const born = Date.UTC(y, m - 1, d);
+  if (!noTime && !Astro.localTimes(y, m, d, h, min, p.tz).length) {
+    $("error").textContent = "That time didn't exist on that date: clocks there jumped forward over it. Check your time and place of birth.";
+    $("time").focus(); return;
+  }
   const ms = Astro.localToUTC(y, m, d, h, min, p.tz);
   const me = Astro.positions(ms);
   const asc = noTime ? null : Astro.ascendant(ms, p.lat, p.lon);
@@ -247,17 +251,26 @@ function risings(day) {
   const { asc, p } = state;
   if (asc == null) return "";
   const d = new Date(day), orb = +$("orb").value, want = { opp: "opposite yours, complementary", trine: "trine yours, smooth", sext: "sextile yours, easy but less passionate" }, runs = [];
-  const start = Astro.localToUTC(d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate(), 0, 0, p.tz);
-  let run = null;
-  for (let m = 0; m < 1440; m += 5) {
-    const a = Astro.ascendant(start + m * 60000, p.lat, p.lon), k = Regles.aspect(a, asc, orb)?.k;
-    if (run && run.k === k) run.to = m; else { run = { k, from: m, to: m }; if (want[k]) runs.push(run); }
-  }
   const hm = (m) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+  // Times the clocks really showed that day: skipped ones are absent, repeated ones appear twice
+  const times = [];
+  for (let m = 0; m < 1440; m += 5) {
+    const ts = Astro.localTimes(d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate(), 0, m, p.tz);
+    ts.forEach((ms, i) => times.push({ ms, label: hm(m) + (ts.length > 1 ? [" (first time)", " (second time)"][i] : "") }));
+  }
+  times.sort((a, b) => a.ms - b.ms);
+  let run = null;
+  for (const { ms, label } of times) {
+    const k = Regles.aspect(Astro.ascendant(ms, p.lat, p.lon), asc, orb)?.k;
+    // A longer gap means the clocks went back into the previous day for a while
+    if (run && run.k === k && ms - run.end <= 15 * 60000) { run.to = label; run.end = ms; }
+    else { run = { k, start: ms, end: ms, from: label, to: label }; if (want[k]) runs.push(run); }
+  }
   const order = Object.keys(want);
-  runs.sort((a, b) => order.indexOf(a.k) - order.indexOf(b.k) || a.from - b.from);
-  return runs.length ? `<h4>Times with a favorable rising sign</h4><p class="hint">If they were born in the same place as you.</p><ul>${
-    runs.map((r) => `<li><span>${hm(r.from)} to ${hm(r.to)}</span><span></span><small>Rising sign ${want[r.k]}.</small></li>`).join("")}</ul>` : "";
+  runs.sort((a, b) => order.indexOf(a.k) - order.indexOf(b.k) || a.start - b.start);
+  const twice = runs.some((r) => /time\)/.test(r.from + r.to)) ? " Clocks went back that day, so some times happened twice." : "";
+  return runs.length ? `<h4>Times with a favorable rising sign</h4><p class="hint">If they were born in the same place as you.${twice}</p><ul>${
+    runs.map((r) => `<li><span>${r.from} to ${r.to}</span><span></span><small>Rising sign ${want[r.k]}.</small></li>`).join("")}</ul>` : "";
 }
 
 function drawNatal() {

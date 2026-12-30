@@ -82,12 +82,18 @@
     for (const x of f.formatToParts(new Date(ms))) p[x.type] = +x.value;
     return Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second) - Math.floor(ms / 1000) * 1000;
   }
+  // Every instant when local clocks show this time, in order: none if a clock change skips it, two if one repeats it
+  function localTimes(y, m, d, h, min, tz) {
+    const wall = Date.UTC(y, m - 1, d, h, min);
+    const before = offset(wall - 86400000, tz), after = offset(wall + 86400000, tz);
+    if (before === after) return [wall - before];
+    return [before, after].filter((o) => offset(wall - o, tz) === o).map((o) => wall - o).sort((a, b) => a - b);
+  }
+  // Single answer: the first of two repeated times; a skipped time moves forward by the length of the gap
   function localToUTC(y, m, d, h, min, tz) {
     const wall = Date.UTC(y, m - 1, d, h, min);
-    let ms = wall - offset(wall, tz);
-    ms = wall - offset(ms, tz);
-    return ms;
+    return localTimes(y, m, d, h, min, tz)[0] ?? wall - offset(wall - 86400000, tz);
   }
 
-  root.Astro = { positions, moon, ascendant, localToUTC, offset, norm };
+  root.Astro = { positions, moon, ascendant, localTimes, localToUTC, offset, norm };
 })(typeof window === "undefined" ? globalThis : window);

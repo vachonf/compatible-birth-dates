@@ -30,6 +30,7 @@ Static web app: enter a date, time and place of birth, get partner birth dates t
 
 - `node --check` on each script.
 - April 12, 1988, 14:30, Lyon, default settings: 30 compatible dates (at least 1 Saturn trine or sextile: 44; at least 3: 13; Moons "or sextile" ticked: 50); the user's own date must not be listed.
+- Clock changes: born April 28, 1985, 02:30, New York must be refused (skipped time). Rising times for April 28 and October 27, 1985 in Montreal must follow the clocks shown that day.
 - The guide author's own example should rank mid-November 1985 at the top.
 
 ## Open item
