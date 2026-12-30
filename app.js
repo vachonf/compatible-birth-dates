@@ -150,9 +150,10 @@ $("form").onsubmit = (e) => {
 function render() {
   const { days, full, ranked, from, to, active, capped } = state;
   const at = (n) => days.filter((x) => x.reached >= n).length;
-  const years = new Set(full.map((x) => new Date(x.day).getUTCFullYear())).size;
+  // Length of the period searched, not the number of years that contain a match
+  const years = Math.round((to - from) / DAY / 365.25);
   $("headline").innerHTML = full.length
-    ? `<mark class="have">${plural(full.length, "compatible date", "compatible dates")}</mark> across ${plural(years, "year", "years")}`
+    ? `<mark class="have">${plural(full.length, "compatible date", "compatible dates")}</mark>${years ? ` across ${plural(years, "year", "years")}` : ""}`
     : `No date meets all your criteria`;
   $("funnel").textContent = full.length
     ? `From ${fmt(from, LONG)} to ${fmt(to, LONG)}, Saturn keeps ${at(1).toLocaleString("en-US")} of ${plural(days.length, "day", "days")}. Mars and Venus narrow that to ${at(2).toLocaleString("en-US")}, and the Moon and overall balance to ${at(3).toLocaleString("en-US")}.${capped ? " Anyone under 18 is excluded." : ""}`
