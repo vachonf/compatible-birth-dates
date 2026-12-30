@@ -16,6 +16,8 @@ Static web app: enter a date, time and place of birth, get partner birth dates t
 - The interface is in English. Don't use `<input type="date">` or native validation messages: they follow the device's language.
 - White design with highlighter accents. A green redesign with a two-ring wheel was tried and reverted; it is in commit `cb310a2`.
 - The form starts with May 30, 1980 and Montreal, QC. Time is left empty.
+- "Adjust the search" is open by default. Saturn criterion: "Minimum trines and sextiles", 1, 2 or 3 (default 2), so more also counts. Moons "or sextile" is unticked by default.
+- Attraction ranking: Mars conjunct Venus (5 points); Mars-Mars and Venus-Venus conjunct or trine (4); their sextiles (2). Venus conjunct Moon also counts (2).
 - The user's own birth date is left out of the results.
 - Adults only, both for the user and for suggested dates.
 - The guide's PDF belongs to its author: never commit it (`*.pdf` is ignored).
@@ -26,7 +28,7 @@ Static web app: enter a date, time and place of birth, get partner birth dates t
 ## Checks
 
 - `node --check` on each script.
-- April 12, 1988, 14:30, Lyon, default settings: 24 compatible dates; the user's own date must not be listed.
+- April 12, 1988, 14:30, Lyon, default settings: 30 compatible dates (at least 1 Saturn trine or sextile: 44; at least 3: 13; Moons "or sextile" ticked: 50); the user's own date must not be listed.
 - The guide author's own example should rank mid-November 1985 at the top.
 
 ## Open item
