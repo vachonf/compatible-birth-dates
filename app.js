@@ -18,8 +18,20 @@ const theirs = (p) => "their " + NAMES[p];
 let place = null, state = null, shown = 10;
 
 /* ---------- Form ---------- */
+const EXTRA = {
+  satBase: `<div class="sub" role="radiogroup" aria-label="Minimum number of trines or sextiles from Saturn"><span>At least</span>${[1, 2, 3].map((n) =>
+    `<label class="check"><input type="radio" name="satmin" value="${n}"${n === 2 ? " checked" : ""}> ${n}</label>`).join("")}</div>`,
+  moonOk: `<div class="sub"><label class="check"><input type="checkbox" id="moonsext"> or sextile</label></div>`,
+};
 $("criteria").insertAdjacentHTML("beforeend", Regles.CRITERIA.map((c) =>
-  `<label class="check"><input type="checkbox" name="crit" value="${c.id}" checked> ${esc(c.label)}</label>`).join(""));
+  `<div><label class="check"><input type="checkbox" name="crit" value="${c.id}" checked> ${esc(c.label)}</label>${EXTRA[c.id] || ""}</div>`).join(""));
+// The options under a criterion only apply while it is ticked
+const syncExtras = () => {
+  for (const c of document.querySelectorAll("[name=crit]"))
+    for (const i of c.closest("div").querySelectorAll(".sub input")) i.disabled = !c.checked;
+};
+$("criteria").onchange = syncExtras;
+syncExtras();
 $("tzs").innerHTML = (Intl.supportedValuesOf?.("timeZone") || []).map((z) => `<option value="${z}">`).join("");
 const now = new Date();
 const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
@@ -120,7 +132,8 @@ $("form").onsubmit = (e) => {
   const from = Math.max(addYears(born, -span("older")), Date.UTC(1880, 0, 1));
   const to = Math.min(addYears(born, span("younger")), adult);
   const active = [...document.querySelectorAll("[name=crit]:checked")].map((c) => c.value);
-  const days = Regles.search({ me, asc, from, to, orb: +$("orb").value, active, tz: p.tz })
+  const opts = { satMin: +document.querySelector("[name=satmin]:checked").value, moonSextile: $("moonsext").checked };
+  const days = Regles.search({ me, asc, from, to, orb: +$("orb").value, active, tz: p.tz, ...opts })
     .filter((x) => x.day !== born); // your own birth date is always a near-perfect match, so leave it out
   if (!days.length) { $("error").textContent = "There are no dates to search. Widen the age range under “Adjust the search”."; $("results").hidden = true; return; }
   const full = days.filter((x) => x.reached === 3);
@@ -128,7 +141,7 @@ $("form").onsubmit = (e) => {
   const cost = (x) => x.missed.reduce((s, c) => s + (c.id === "marsSat" ? 10 : 1), 0);
   const least = full.length ? 0 : Math.min(...days.map(cost));
   const ranked = (full.length ? full : days.filter((x) => cost(x) === least)).sort((a, b) => b.score - a.score || a.day - b.day);
-  state = { p, me, asc, born, days, full, ranked, from, to, active, noTime, capped: to === adult && addYears(born, span("younger")) > adult };
+  state = { p, me, asc, born, days, full, ranked, from, to, active, opts, noTime, capped: to === adult && addYears(born, span("younger")) > adult };
   shown = 10;
   render();
 };
@@ -217,7 +230,7 @@ function select(day, scroll) {
     : "Venus conjunct Moon in both directions: +2 points.")).join(" ");
   $("detail").innerHTML = `<h3>${cap(fmt(day, { weekday: "long", ...LONG }))}</h3>
     <p>${cap(age)}. ${plural(x.score, "point", "points")}, with ${plural(x.good, "positive aspect", "positive aspects")} and ${x.bad} negative between the two charts.</p>
-    ${x.missed.length ? `<p><mark class="avoid">Criteria not met</mark> ${x.missed.map((c) => esc(c.label)).join("; ")}.</p>` : ""}
+    ${x.missed.length ? `<p><mark class="avoid">Criteria not met</mark> ${x.missed.map((c) => esc(Regles.describe(c, state.opts))).join("; ")}.</p>` : ""}
     ${sec(have, "have", "What brings you together")}${mutual ? `<p class="hint">${mutual}</p>` : ""}
     ${sec(care, "caution", "Handle with care")}${sec(avoid, "avoid", "The guide says avoid")}
     <h4>Their chart at noon</h4>${table(x.them)}
