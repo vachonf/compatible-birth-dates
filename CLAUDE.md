@@ -10,6 +10,7 @@ Static web app: enter a date, time and place of birth, get partner birth dates t
 - `astro.js`: planet positions (JPL Keplerian elements, main Meeus terms for the Moon), rising sign, historical time zones. Checked against NASA Horizons for 1930–2010: at most 0.17° off.
 - `regles.js`: rules, required criteria, points, day-by-day search. The rules come from the guide; the point values are this app's own.
 - `app.js`: form, city search (Open-Meteo), year map, list, details.
+- `favicon.svg` and `favicon.png`: tab icon, a light green heart on dark green. The PNG (96 px) is for browsers without SVG icons; regenerate it when the SVG changes.
 
 ## Decisions to keep
 
