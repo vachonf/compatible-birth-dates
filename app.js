@@ -19,7 +19,7 @@ let place = null, state = null, shown = 10;
 
 /* ---------- Form ---------- */
 const EXTRA = {
-  satBase: `<div class="sub" role="radiogroup" aria-label="Minimum number of trines or sextiles from Saturn"><span>At least</span>${[1, 2, 3].map((n) =>
+  satBase: `<div class="sub" role="radiogroup" aria-label="Minimum trines and sextiles from Saturn">${[1, 2, 3].map((n) =>
     `<label class="check"><input type="radio" name="satmin" value="${n}"${n === 2 ? " checked" : ""}> ${n}</label>`).join("")}</div>`,
   moonOk: `<div class="sub"><label class="check"><input type="checkbox" id="moonsext"> or sextile</label></div>`,
 };

@@ -45,7 +45,7 @@
   const CRITERIA = [
     { id: "marsSat", step: "saturn", label: "No Mars square or opposite Saturn" },
     { id: "satSq", step: "saturn", label: "No other squares to Saturn" },
-    { id: "satBase", step: "saturn", label: "Trines or sextiles from Saturn to the Moon, Sun or Venus" },
+    { id: "satBase", step: "saturn", label: "Minimum trines and sextiles from Saturn to the Moon, Sun or Venus" },
     { id: "marsMars", step: "mars", label: "No Mars square or opposite Mars" },
     { id: "attract", step: "mars", label: "At least one Mars or Venus attraction aspect" },
     { id: "moonOk", step: "moon", label: "Moons trine or conjunct" },
@@ -64,7 +64,7 @@
 
   // Label with the chosen options, for the "criteria not met" line
   function describe(c, { satMin = 2, moonSextile = false } = {}) {
-    if (c.id === "satBase") return `${c.label} (at least ${satMin})`;
+    if (c.id === "satBase") return `${c.label}: ${satMin}`;
     if (c.id === "moonOk" && moonSextile) return `${c.label}, or sextile`;
     return c.label;
   }
