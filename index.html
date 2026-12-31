@@ -16,6 +16,7 @@
 
 <main>
 <form id="form" autocomplete="off" novalidate>
+  <p id="error" role="alert"></p>
   <div class="row">
     <div class="field birth" role="group" aria-labelledby="datelabel">
       <label id="datelabel" for="month">Date of birth</label>
@@ -57,7 +58,6 @@
     <fieldset id="criteria"><legend>Your non-negotiables</legend></fieldset>
   </details>
   <button type="submit">Find dates</button>
-  <p id="error" role="alert"></p>
 </form>
 
 <section id="results" hidden aria-labelledby="headline">

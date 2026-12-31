@@ -39,7 +39,7 @@ summary::before{content:"+";font-weight:700;width:14px}details[open]>summary::be
 form details{padding-bottom:4px}form details[open]{padding-bottom:16px}
 fieldset{border:0;padding:0;margin:16px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));column-gap:24px}
 legend{font-weight:600;padding:0}
-#error{color:#a3122d;font-weight:600;margin:6px 0 0}#error:empty{display:none}
+#error{color:#a3122d;font-weight:600;margin:0 0 14px;scroll-margin-top:20px}#error:empty{display:none}
 #results{padding-top:36px}
 #map{margin-top:22px}
 .year{display:grid;grid-template-columns:46px 1fr;align-items:center;font-size:13px;font-variant-numeric:tabular-nums;color:var(--soft)}

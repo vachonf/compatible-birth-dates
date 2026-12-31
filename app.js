@@ -118,21 +118,27 @@ function readDate() {
 const span = (id) => Math.min(40, Math.max(0, Math.round(+$(id).value) || 0));
 
 /* ---------- Calculation ---------- */
+// The button is far below the fields: bring the message and the field to fix into view together
+function fail(message, id) {
+  $("error").textContent = message;
+  $(id).focus({ preventScroll: true });
+  $("error").scrollIntoView();
+}
 $("form").onsubmit = (e) => {
   e.preventDefault();
   $("error").textContent = "";
   const date = readDate();
-  if (date.error) { $("error").textContent = date.error; $("month").focus(); return; }
-  if (!$("notime").checked && !$("time").value) { $("error").textContent = "Enter your time of birth, or tick “Time unknown”."; $("time").focus(); return; }
+  if (date.error) { fail(date.error, "month"); return; }
+  if (!$("notime").checked && !$("time").value) { fail("Enter your time of birth, or tick “Time unknown”.", "time"); return; }
   const p = readPlace();
-  if (!p) { $("error").textContent = "Pick a place from the list, or enter a valid latitude, longitude and time zone."; $("place").focus(); return; }
+  if (!p) { fail("Pick a place from the list, or enter a valid latitude, longitude and time zone.", "place"); return; }
   const { y, m, d } = date;
   const noTime = $("notime").checked;
   const [h, min] = noTime ? [12, 0] : $("time").value.split(":").map(Number);
   const born = Date.UTC(y, m - 1, d);
   if (!noTime && !Astro.localTimes(y, m, d, h, min, p.tz).length) {
-    $("error").textContent = "That time didn't exist on that date: clocks there jumped forward over it. Check your time and place of birth.";
-    $("time").focus(); return;
+    fail("That time didn't exist on that date: clocks there jumped forward over it. Check your time and place of birth.", "time");
+    return;
   }
   const ms = Astro.localToUTC(y, m, d, h, min, p.tz);
   const me = Astro.positions(ms);
@@ -144,7 +150,7 @@ $("form").onsubmit = (e) => {
   const opts = { satSq: ticked("satSq"), satOpp: ticked("satOpp"), satMin: +document.querySelector("[name=satmin]:checked").value, moonSextile: $("moonsext").checked };
   const days = Regles.search({ me, asc, from, to, orb: +$("orb").value, active, tz: p.tz, ...opts })
     .filter((x) => x.day !== born); // your own birth date is always a near-perfect match, so leave it out
-  if (!days.length) { $("error").textContent = "There are no dates to search. Widen the age range under “Adjust the search”."; $("results").hidden = true; return; }
+  if (!days.length) { $("results").hidden = true; fail("There are no dates to search. Widen the age range under “Adjust the search”.", "older"); return; }
   const full = days.filter((x) => x.reached === 3);
   // No perfect date: take the closest ones, with Mars–Saturn weighing far more than the rest
   const cost = (x) => x.missed.reduce((s, c) => s + (x.found[c.id]?.includes("mars") ? 10 : 1), 0);
