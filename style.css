@@ -52,17 +52,17 @@ legend{font-weight:600;padding:0}
 .k{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px}
 .cols{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:clamp(24px,4vw,52px);align-items:start}
 #list{list-style:none;margin:0;padding:0}
-#list button{display:grid;grid-template-columns:1fr auto;gap:2px 12px;width:100%;padding:11px 12px;text-align:left;background:none;border:0;border-top:1px solid var(--rule)}
+#list button{display:grid;gap:2px;width:100%;padding:11px 12px;text-align:left;background:none;border:0;border-top:1px solid var(--rule)}
 #list button:hover{background:var(--field)}
 #list button[aria-pressed=true]{background:var(--have)}
-#list b{font-size:17px}#list small{font-size:14px;color:var(--soft);grid-column:1/-1}
+#list b{font-size:17px}#list small{font-size:14px;color:var(--soft)}
 #list [aria-pressed=true] small{color:var(--ink)}
 #detail h3{font-size:25px;line-height:1.2;margin-bottom:6px}
 #detail h4,#natalbody h4{font-size:16px;margin:22px 0 4px}
 #detail ul{list-style:none;margin:0;padding:0}
-#detail li{padding:9px 0;border-bottom:1px solid var(--rule);display:grid;grid-template-columns:1fr auto;gap:0 14px}
-#detail li small{grid-column:1/-1;color:var(--soft);font-size:14px}
-#detail li>span:last-of-type{font-variant-numeric:tabular-nums}
+#detail li{padding:9px 0;border-bottom:1px solid var(--rule);display:grid}
+#detail li small{color:var(--soft);font-size:14px}
+#detail li>span{font-variant-numeric:tabular-nums}
 .tbl{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;padding:7px 12px 7px 0;border-bottom:1px solid var(--rule)}th{font-weight:600}
 #natal{margin-top:30px;max-width:620px}
