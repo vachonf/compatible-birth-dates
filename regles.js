@@ -11,8 +11,7 @@
     { id: "satSq", kind: "avoid", a: "saturn", b: "saturn", asp: ["square"], pts: -3, why: "Can bring structure or strain, and is easy to avoid." },
     { id: "satSq", kind: "avoid", a: "jupiter", b: "saturn", asp: ["square"], pts: -4, why: "Clashing approaches to life and underlying frustration." },
     { id: "satSq", kind: "avoid", a: "venus", b: "saturn", asp: ["square"], pts: -4, why: "A mismatch in how affection is expressed." },
-    { id: "satSq", kind: "avoid", a: "moon", b: "saturn", asp: ["square"], pts: -3, why: "Showing vulnerability feels unsafe." },
-    { id: "satSq", kind: "avoid", a: "sun", b: "saturn", asp: ["square"], pts: -3, why: "Identity and confidence get questioned." },
+    // Sun, Moon and Mercury square Saturn cost no points, at the guide author's request
     // III. Saturn: aspects to have
     { id: "satBase", kind: "have", a: "moon", b: "saturn", asp: ["trine"], pts: 4, why: "Emotional security and stability." },
     { id: "satBase", kind: "have", a: "moon", b: "saturn", asp: ["sext"], pts: 3, why: "A solid base for the long term." },

@@ -18,7 +18,7 @@ Static web app: enter a date, time and place of birth, get partner birth dates t
 - White design with highlighter accents. A green redesign with a two-ring wheel was tried and reverted; it is in commit `cb310a2`.
 - The form starts with May 30, 1980 and Montreal, QC. Time is left empty.
 - "Adjust the search" is open by default. Saturn criterion: "Minimum trines and sextiles", 1, 2 or 3 (default 2), so more also counts. Moons "or sextile" is unticked by default.
-- "Eliminate the following squares to Saturn" ticks Saturn, Jupiter, Mars and Venus by default; "Eliminate the following oppositions to Saturn" ticks Mars only. They replace "No Mars square or opposite Saturn" and "No other squares to Saturn". Unticked aspects are allowed but keep their points.
+- "Eliminate the following squares to Saturn" ticks Saturn, Jupiter, Mars and Venus by default; "Eliminate the following oppositions to Saturn" ticks Mars only. They replace "No Mars square or opposite Saturn" and "No other squares to Saturn". Sun, Moon and Mercury square Saturn cost no points and aren't listed under "The guide says avoid" (the guide author's decision). They still count in the overall positive and negative tally.
 - The orb starts at 8°. Keep the note that the guide's author uses 10°.
 - Attraction ranking: Mars conjunct Venus (5 points); Mars-Mars and Venus-Venus conjunct or trine (4); their sextiles (2). Venus conjunct Moon also counts (2).
 - The user's own birth date is left out of the results.
