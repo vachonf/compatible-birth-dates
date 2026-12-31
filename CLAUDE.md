@@ -18,7 +18,7 @@ Static web app: enter a date, time and place of birth, get partner birth dates t
 - White design with highlighter accents. A green redesign with a two-ring wheel was tried and reverted; it is in commit `cb310a2`.
 - The form starts with May 30, 1980 and Montreal, QC. Time is left empty.
 - "Adjust the search" is open by default. Saturn criterion: "Minimum trines and sextiles", 1, 2 or 3 (default 2), so more also counts. Moons "or sextile" is unticked by default.
-- "Eliminate the following squares to Saturn" ticks Saturn, Jupiter, Mars and Venus by default; "Eliminate the following oppositions to Saturn" ticks Mars only. They replace "No Mars square or opposite Saturn" and "No other squares to Saturn". Sun, Moon and Mercury square Saturn cost no points and aren't listed under "The guide says avoid" (the guide author's decision). They still count in the overall positive and negative tally.
+- "Eliminate the following squares to Saturn" ticks Saturn, Jupiter, Mars and Venus by default; "Eliminate the following oppositions to Saturn" ticks Mars only. They replace "No Mars square or opposite Saturn" and "No other squares to Saturn". Sun, Moon and Mercury square Saturn, and every opposition to Saturn except Mars, cost no points, aren't listed under "The guide says avoid" and, for now, are left out of the positive and negative tally (decided with the guide's author).
 - The orb starts at 8°. Keep the note that the guide's author uses 10°.
 - Attraction ranking: Mars conjunct Venus (5 points); Mars-Mars and Venus-Venus conjunct or trine (4); their sextiles (2). Venus conjunct Moon also counts (2).
 - The user's own birth date is left out of the results.
@@ -31,7 +31,7 @@ Static web app: enter a date, time and place of birth, get partner birth dates t
 ## Checks
 
 - `node --check` on each script.
-- April 12, 1988, 14:30, Lyon, default settings: 36 compatible dates (at least 1 Saturn trine or sextile: 79; at least 3: 9; Moons "or sextile" ticked: 60; all Saturn squares and oppositions ticked: 15; orb 10°: 40); the user's own date must not be listed.
+- April 12, 1988, 14:30, Lyon, default settings: 39 compatible dates (at least 1 Saturn trine or sextile: 90; at least 3: 9; Moons "or sextile" ticked: 68; all Saturn squares and oppositions ticked: 15; orb 10°: 48); the user's own date must not be listed.
 - Clock changes: born April 28, 1985, 02:30, New York must be refused (skipped time). Rising times for April 28 and October 27, 1985 in Montreal must follow the clocks shown that day.
 - The guide author's own example should rank mid-November 1985 at the top.
 

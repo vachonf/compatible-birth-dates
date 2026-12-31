@@ -55,6 +55,14 @@
   const SATURN_LIST = ["saturn", "jupiter", "mars", "venus", "mercury", "sun", "moon"];
   const DEFAULTS = { satMin: 2, moonSextile: false, satSq: ["saturn", "jupiter", "mars", "venus"], satOpp: ["mars"] };
 
+  // Left out of the positive and negative tally, because they are the user's choice:
+  // Sun, Moon and Mercury square Saturn, and every opposition to Saturn except Mars
+  function uncounted(a, b, k) {
+    if (a !== "saturn" && b !== "saturn") return false;
+    const other = a === "saturn" ? b : a;
+    return (k === "square" && ["sun", "moon", "mercury"].includes(other)) || (k === "opp" && other !== "mars");
+  }
+
   function aspect(x, y, orb) {
     let d = Math.abs(x - y) % 360;
     if (d > 180) d = 360 - d;
@@ -80,7 +88,7 @@
     for (const a of PLANETS) for (const b of PLANETS) {
       const s = aspect(me[a], them[b], orb);
       grid[a + b] = s;
-      if (s) GOOD.includes(s.k) ? good++ : bad++;
+      if (s && !uncounted(a, b, s.k)) GOOD.includes(s.k) ? good++ : bad++;
     }
     const hits = [], count = {}, sub = {};
     let score = 0;
