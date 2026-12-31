@@ -10,6 +10,7 @@ Static web app: enter a date, time and place of birth, get partner birth dates t
 - `astro.js`: planet positions (JPL Keplerian elements, main Meeus terms for the Moon), rising sign, historical time zones. Checked against NASA Horizons for 1930–2010: at most 0.17° off.
 - `regles.js`: rules, required criteria, points, day-by-day search. The rules come from the guide; the point values are this app's own.
 - `app.js`: form, city search (Open-Meteo), year map, list, details.
+- `version.py`: puts a fingerprint of `style.css` and each script in its address in `index.html` (`app.js?v=...`), so an updated page never runs with an older cached file. Run `python3 version.py` after any change to these files, and commit `index.html` with them.
 - `favicon.svg` and `favicon.png`: tab icon, a light green heart on dark green. The PNG (96 px) is for browsers without SVG icons; regenerate it when the SVG changes.
 
 ## Decisions to keep
@@ -31,6 +32,7 @@ Static web app: enter a date, time and place of birth, get partner birth dates t
 ## Checks
 
 - `node --check` on each script.
+- `python3 version.py --check` before each commit: it must say `index.html` is up to date.
 - April 12, 1988, 14:30, Lyon, default settings: 39 compatible dates (at least 1 Saturn trine or sextile: 90; at least 3: 9; Moons "or sextile" ticked: 68; all Saturn squares and oppositions ticked: 15; orb 10°: 48); the user's own date must not be listed.
 - Clock changes: born April 28, 1985, 02:30, New York must be refused (skipped time). Rising times for April 28 and October 27, 1985 in Montreal must follow the clocks shown that day.
 - The guide author's own example should rank mid-November 1985 at the top.
