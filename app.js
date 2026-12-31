@@ -18,7 +18,11 @@ const theirs = (p) => "their " + NAMES[p];
 let place = null, state = null, shown = 10;
 
 /* ---------- Form ---------- */
+const saturnList = (id, verb) => `<div class="sub list">${Regles.SATURN_LIST.map((p) =>
+  `<label class="check"><input type="checkbox" name="${id}" value="${p}"${Regles.DEFAULTS[id].includes(p) ? " checked" : ""}> ${NAMES[p]} ${verb} Saturn</label>`).join("")}</div>`;
 const EXTRA = {
+  satSq: saturnList("satSq", ASP.square),
+  satOpp: saturnList("satOpp", ASP.opp),
   satBase: `<div class="sub" role="radiogroup" aria-label="Minimum trines and sextiles from Saturn">${[1, 2, 3].map((n) =>
     `<label class="check"><input type="radio" name="satmin" value="${n}"${n === 2 ? " checked" : ""}> ${n}</label>`).join("")}</div>`,
   moonOk: `<div class="sub"><label class="check"><input type="checkbox" id="moonsext"> or sextile</label></div>`,
@@ -135,14 +139,15 @@ $("form").onsubmit = (e) => {
   const asc = noTime ? null : Astro.ascendant(ms, p.lat, p.lon);
   const from = Math.max(addYears(born, -span("older")), Date.UTC(1880, 0, 1));
   const to = Math.min(addYears(born, span("younger")), adult);
-  const active = [...document.querySelectorAll("[name=crit]:checked")].map((c) => c.value);
-  const opts = { satMin: +document.querySelector("[name=satmin]:checked").value, moonSextile: $("moonsext").checked };
+  const ticked = (name) => [...document.querySelectorAll(`[name=${name}]:checked`)].map((c) => c.value);
+  const active = ticked("crit");
+  const opts = { satSq: ticked("satSq"), satOpp: ticked("satOpp"), satMin: +document.querySelector("[name=satmin]:checked").value, moonSextile: $("moonsext").checked };
   const days = Regles.search({ me, asc, from, to, orb: +$("orb").value, active, tz: p.tz, ...opts })
     .filter((x) => x.day !== born); // your own birth date is always a near-perfect match, so leave it out
   if (!days.length) { $("error").textContent = "There are no dates to search. Widen the age range under “Adjust the search”."; $("results").hidden = true; return; }
   const full = days.filter((x) => x.reached === 3);
   // No perfect date: take the closest ones, with Mars–Saturn weighing far more than the rest
-  const cost = (x) => x.missed.reduce((s, c) => s + (c.id === "marsSat" ? 10 : 1), 0);
+  const cost = (x) => x.missed.reduce((s, c) => s + (x.found[c.id]?.includes("mars") ? 10 : 1), 0);
   const least = full.length ? 0 : Math.min(...days.map(cost));
   const ranked = (full.length ? full : days.filter((x) => cost(x) === least)).sort((a, b) => b.score - a.score || a.day - b.day);
   state = { p, me, asc, born, days, full, ranked, from, to, active, opts, noTime, capped: to === adult && addYears(born, span("younger")) > adult };
@@ -219,6 +224,10 @@ function mark() {
   $("map").querySelector(`[data-y="${y}"]`)?.insertAdjacentHTML("beforeend", `<rect class="sel" x="${i - 1.5}" y="0" width="4" height="10"/>`);
 }
 
+// For the Saturn lists, name the aspects found rather than the whole criterion
+const missedText = (c, x) => (x.found[c.id]
+  ? x.found[c.id].map((p) => `${NAMES[p]} ${c.id === "satSq" ? ASP.square : ASP.opp} Saturn`).join(", ")
+  : Regles.describe(c, state.opts));
 const rows = (hs) => `<ul>${hs.map((h) =>
   `<li><span>${mine(h.mine)} ${ASP[h.k]} ${theirs(h.theirs)}</span><span>${h.pts > 0 ? "+" : "−"}${Math.abs(h.pts)}</span><small>${esc(h.rule.why)} ${h.gap.toFixed(1)}° from exact.</small></li>`).join("")}</ul>`;
 
@@ -235,7 +244,7 @@ function select(day, scroll) {
     : "Venus conjunct Moon in both directions: +2 points.")).join(" ");
   $("detail").innerHTML = `<h3>${cap(fmt(day, { weekday: "long", ...LONG }))}</h3>
     <p>${cap(age)}. ${plural(x.score, "point", "points")}, with ${plural(x.good, "positive aspect", "positive aspects")} and ${x.bad} negative between the two charts.</p>
-    ${x.missed.length ? `<p><mark class="avoid">Criteria not met</mark> ${x.missed.map((c) => esc(Regles.describe(c, state.opts))).join("; ")}.</p>` : ""}
+    ${x.missed.length ? `<p><mark class="avoid">Criteria not met</mark> ${x.missed.map((c) => esc(missedText(c, x))).join("; ")}.</p>` : ""}
     ${sec(have, "have", "What brings you together")}${mutual ? `<p class="hint">${mutual}</p>` : ""}
     ${sec(care, "caution", "Handle with care")}${sec(avoid, "avoid", "The guide says avoid")}
     <h4>Their chart at noon</h4>${table(x.them)}
