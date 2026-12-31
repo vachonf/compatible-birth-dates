@@ -173,7 +173,7 @@ function render() {
   $("funnel").textContent = full.length
     ? `From ${fmt(from, LONG)} to ${fmt(to, LONG)}, Saturn keeps ${at(1).toLocaleString("en-US")} of ${plural(days.length, "day", "days")}. Mars and Venus narrow that to ${at(2).toLocaleString("en-US")}, and the Moon and overall balance to ${at(3).toLocaleString("en-US")}.${capped ? " Anyone under 18 is excluded." : ""}`
     : `These dates come closest. To find more, widen the age range or untick a criterion under “Adjust the search”.`;
-  if (!active.length) $("funnel").textContent = "No criteria are required, so all dates are ranked by points.";
+  if (!active.length) $("funnel").textContent = "No criteria are required, so all dates are ranked from best to worst match.";
   drawMap(); drawList2(); drawNatal();
   $("results").hidden = false;
   select(ranked[0].day);
@@ -217,7 +217,7 @@ function summary(x) {
 }
 function drawList2() {
   $("list").innerHTML = state.ranked.slice(0, shown).map((x) =>
-    `<li><button type="button" data-d="${x.day}" aria-pressed="false"><b>${fmt(x.day, LONG)}</b><span>${plural(x.score, "point", "points")}</span><small>${summary(x)}</small></button></li>`).join("");
+    `<li><button type="button" data-d="${x.day}" aria-pressed="false"><b>${fmt(x.day, LONG)}</b><small>${summary(x)}</small></button></li>`).join("");
   $("more").hidden = shown >= state.ranked.length;
 }
 $("more").onclick = () => { shown += 20; drawList2(); mark(); };
@@ -235,7 +235,7 @@ const missedText = (c, x) => (x.found[c.id]
   ? x.found[c.id].map((p) => `${NAMES[p]} ${c.id === "satSq" ? ASP.square : ASP.opp} Saturn`).join(", ")
   : Regles.describe(c, state.opts));
 const rows = (hs) => `<ul>${hs.map((h) =>
-  `<li><span>${mine(h.mine)} ${ASP[h.k]} ${theirs(h.theirs)}</span><span>${h.pts > 0 ? "+" : "−"}${Math.abs(h.pts)}</span><small>${esc(h.rule.why)} ${h.gap.toFixed(1)}° from exact.</small></li>`).join("")}</ul>`;
+  `<li><span>${mine(h.mine)} ${ASP[h.k]} ${theirs(h.theirs)}</span><small>${esc(h.rule.why)} ${h.gap.toFixed(1)}° from exact.</small></li>`).join("")}</ul>`;
 
 function select(day, scroll) {
   state.sel = day; mark();
@@ -246,10 +246,10 @@ function select(day, scroll) {
   const age = diff === 0 ? "about your age, give or take a few months" : `${plural(Math.abs(diff), "year", "years")} ${diff < 0 ? "older" : "younger"} than you`;
   const sec = (hs, cls, title) => (hs.length ? `<h4><mark class="${cls}">${title}</mark></h4>${rows(hs)}` : "");
   const mutual = x.mutual.map((m) => (m === "marsVenus"
-    ? "Mars conjunct Venus in both directions: +3 points."
-    : "Venus conjunct Moon in both directions: +2 points.")).join(" ");
+    ? "Mars conjunct Venus in both directions."
+    : "Venus conjunct Moon in both directions.")).join(" ");
   $("detail").innerHTML = `<h3>${cap(fmt(day, { weekday: "long", ...LONG }))}</h3>
-    <p>${cap(age)}. ${plural(x.score, "point", "points")}, with ${plural(x.good, "positive aspect", "positive aspects")} and ${x.bad} negative between the two charts.</p>
+    <p>${cap(age)}. ${plural(x.good, "positive aspect", "positive aspects")} and ${x.bad} negative between the two charts.</p>
     ${x.missed.length ? `<p><mark class="avoid">Criteria not met</mark> ${x.missed.map((c) => esc(missedText(c, x))).join("; ")}.</p>` : ""}
     ${sec(have, "have", "What brings you together")}${mutual ? `<p class="hint">${mutual}</p>` : ""}
     ${sec(care, "caution", "Handle with care")}${sec(avoid, "avoid", "The guide says avoid")}
@@ -285,7 +285,7 @@ function risings(day) {
   runs.sort((a, b) => order.indexOf(a.k) - order.indexOf(b.k) || a.start - b.start);
   const twice = runs.some((r) => /time\)/.test(r.from + r.to)) ? " Clocks went back that day, so some times happened twice." : "";
   return runs.length ? `<h4>Times with a favorable rising sign</h4><p class="hint">If they were born in the same place as you.${twice}</p><ul>${
-    runs.map((r) => `<li><span>${r.from} to ${r.to}</span><span></span><small>Rising sign ${want[r.k]}.</small></li>`).join("")}</ul>` : "";
+    runs.map((r) => `<li><span>${r.from} to ${r.to}</span><small>Rising sign ${want[r.k]}.</small></li>`).join("")}</ul>` : "";
 }
 
 function drawNatal() {
