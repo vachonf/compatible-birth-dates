@@ -16,6 +16,7 @@
 
 <main>
 <form id="form" autocomplete="off" novalidate>
+  <p id="error" role="alert"></p>
   <div class="row">
     <div class="field birth" role="group" aria-labelledby="datelabel">
       <label id="datelabel" for="month">Date of birth</label>
@@ -36,7 +37,6 @@
       <ul id="places" role="listbox" aria-label="Places found" hidden></ul>
       <p id="placeinfo" class="hint" aria-live="polite">Pick the city from the list.</p>
     </div>
-    <button type="submit">Find dates</button>
   </div>
 
   <details id="manual">
@@ -57,7 +57,7 @@
     </div>
     <fieldset id="criteria"><legend>Your non-negotiables</legend></fieldset>
   </details>
-  <p id="error" role="alert"></p>
+  <button type="submit">Find dates</button>
 </form>
 
 <section id="results" hidden aria-labelledby="headline">

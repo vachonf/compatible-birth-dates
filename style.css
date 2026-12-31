@@ -25,7 +25,7 @@ input:is([type=checkbox],[type=radio]){width:18px;height:18px;margin:0;flex:none
 .sub{display:flex;flex-wrap:wrap;align-items:center;gap:0 18px;margin-left:27px}.sub.list{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}.sub .check:has(:disabled){opacity:.45;cursor:default}
 .hint{font-size:14px;color:var(--soft);margin:6px 0 0}
 button{font:inherit;cursor:pointer;color:inherit}
-form button[type=submit]{height:46px;margin-top:30px;padding:0 22px;background:var(--ink);color:#fff;font-weight:600;border:0;border-radius:6px}
+form button[type=submit]{height:46px;margin:4px 0 10px;padding:0 22px;background:var(--ink);color:#fff;font-weight:600;border:0;border-radius:6px}
 form button[type=submit]:hover{background:var(--deep)}
 .plain{height:44px;padding:0 16px;margin-top:12px;background:#fff;border:1px solid #8b8f99;border-radius:6px}.plain:hover{background:var(--field)}
 :focus-visible{outline:3px solid var(--deep);outline-offset:2px}
@@ -39,7 +39,7 @@ summary::before{content:"+";font-weight:700;width:14px}details[open]>summary::be
 form details{padding-bottom:4px}form details[open]{padding-bottom:16px}
 fieldset{border:0;padding:0;margin:16px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));column-gap:24px}
 legend{font-weight:600;padding:0}
-#error{color:#a3122d;font-weight:600;margin:6px 0 0}#error:empty{display:none}
+#error{color:#a3122d;font-weight:600;margin:0 0 14px;scroll-margin-top:20px}#error:empty{display:none}
 #results{padding-top:36px}
 #map{margin-top:22px}
 .year{display:grid;grid-template-columns:46px 1fr;align-items:center;font-size:13px;font-variant-numeric:tabular-nums;color:var(--soft)}
@@ -68,5 +68,5 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
 #natal{margin-top:30px;max-width:620px}
 footer{margin-top:48px;padding-block:22px 40px;font-size:14px;color:var(--soft)}footer a{color:inherit}#credit{font-size:16px;color:var(--ink)}
 [hidden]{display:none!important}
-@media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}form button[type=submit]{margin-top:0;width:100%}.months span{font-size:0}.months i::first-letter{font-size:12px}.year svg{height:19px}#legend{margin-left:0}}
+@media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}form button[type=submit]{width:100%}.months span{font-size:0}.months i::first-letter{font-size:12px}.year svg{height:19px}#legend{margin-left:0}}
 .months i{font-style:normal}
